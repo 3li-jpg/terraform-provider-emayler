@@ -1,0 +1,38 @@
+# This GoReleaser configuration file can be found at:
+# https://goreleaser.com/customization/build/
+version: 2
+builds:
+  - env:
+      - CGO_ENABLED=0
+    mod_timestamp: '{{ .CommitTimestamp }}'
+    flags:
+      - -trimpath
+    ldflags:
+      - '-s -w -X main.version={{ .Version }} -X main.commit={{ .Commit }}'
+    goos:
+      - freebsd
+      - windows
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    binary: 'terraform-provider-emayler_v{{ .Version }}'
+archives:
+  - id: default
+    formats:
+      - zip
+    name_template: '{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}'
+checksum:
+  extra_files:
+    - glob: 'terraform-registry-manifest.json'
+      name_template: 'terraform-registry-manifest.json'
+  name_template: '{{ .ProjectName }}_{{ .Version }}_SHA256SUMS'
+  algorithm: sha256
+signs:
+  - cmd: gpg
+    certificates: '{{ .Env.GPG_FINGERPRINT }}'
+    signature: '${signature}'
+    args: ['--detach-sign', '--batch', '--yes', '--pinentry-mode', 'loopback']
+changelog:
+  disable: true
